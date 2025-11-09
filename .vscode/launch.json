@@ -8,9 +8,9 @@
             "name": ".NET Core Launch (console)",
             "type": "coreclr",
             "request": "launch",
-            "program": "${workspaceFolder}/bin/Debug/net9.0/media-metadata.dll",
+            "program": "${workspaceFolder}/bin/Debug/net9.0/MediaMetadata.dll",
             "args": [
-                    "C:\\Repos\\media-metadata\\test-data"
+                    "C:\\Repos\\MediaMetadata\\test-data"
                     ],
             "cwd": "${workspaceFolder}",
             "stopAtEntry": false,
