@@ -5,7 +5,7 @@ namespace MediaMetadata;
 /// </summary>
 public class Geo
 {
-    private FileMetadata geoFile;
+    private readonly List<FileMetadata> geoFiles;
 
     /// <summary>
     /// Constructor
@@ -13,26 +13,31 @@ public class Geo
     /// <param name="directoryPath"></param>
     public Geo(string directoryPath)
     {
-        string geoFilePath = Path.Combine(directoryPath, "geo.jpg");
-        geoFile = new FileMetadata(geoFilePath);
+        string geoDirectoryPath = Path.Combine(directoryPath, "geo");
+        geoFiles = Directory.GetFiles(geoDirectoryPath)
+                            .Select(f => new FileMetadata(f))
+                            .ToList();
+        if (geoFiles.Count == 0)
+            throw new Exception("Cannot find any files in a 'geo' sub directory.");
     }
 
-    public string FilePath => geoFile.FilePath;
-
-    /// <summary>
+        /// <summary>
     /// Gets the geo coordinates from the metadata.
     /// </summary>
-    public (double latitude, char latitudeRef, double longitude, char longitudeRef, double altitude, int altitudeRef) Coordinates()
+    public (double latitude, char latitudeRef, double longitude, char longitudeRef, double altitude, int altitudeRef) Coordinates(DateTime dateTime)
     {
-        return geoFile.Coordinates();
+        var orderedPhotos = geoFiles.OrderBy(g => Math.Abs((g.Metadata["Create Date"].ToDateTime() - dateTime).Minutes));
+        return orderedPhotos.First().Coordinates();
     }
 
     /// <summary>
     /// Gets the creation date
     /// </summary>
     /// <returns></returns>
-    public string ExifCreateDate()
+    public string GetCreateDate()
     {
-        return geoFile.Metadata["Create Date"];
+        if (geoFiles.Count != 1)
+            throw new Exception("Can only get a creation date when there is 1 geo file.");
+        return geoFiles.First().Metadata["Create Date"];
     }
 }

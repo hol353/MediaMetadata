@@ -51,10 +51,11 @@ class Program
         script.WriteLine($"mkdir {processedDirectory}");
         script.WriteLine($"cd {processedDirectory}");
 
-        foreach (string filePath in supportedFiles.Where(fp => fp != geo.FilePath))
+        foreach (string filePath in supportedFiles)
             ProcessFile(filePath, geo, script);
 
         script.WriteLine("pause");
+        script.Close();
     }
 
     /// <summary>
@@ -75,21 +76,32 @@ class Program
 
         // If file is a video then process it to h264/aac using ffmpeg
         if (videoExtensions.Any(ext => ext.Equals(Path.GetExtension(filePath), StringComparison.InvariantCultureIgnoreCase)))
+        {
             script.WriteLine($"ffmpeg -hide_banner -loglevel error -i ../{fileName} -map_metadata 0 -vcodec h264 -acodec aac -y {fileName}");
 
-        // If "Create Date" is missing from metadata then add it from geoFile.
-        if (!file.Metadata.ContainsKey("Create Date"))
-        {
-            var geoCreateDate = geo.ExifCreateDate;
-
-            exifArguments += $" \"-CreateDate={geoCreateDate}\"";
+            // For some reason Make and Model get stripped from metadata put back in.
+            if (file.Metadata.TryGetValue("Make", out string make))
+                exifArguments += $" -Make=\"{make}\"";
+            if (file.Metadata.TryGetValue("Camera Model Name", out string model))
+                exifArguments += $" -Model=\"{model}\"";
         }
+
+        // If "Create Date" is missing from metadata then add it from geoFile.
+        string createDateString = file.Metadata["Create Date"];
+        if (createDateString == null)
+            createDateString = geo.GetCreateDate();
+
+        DateTime createDate = createDateString.ToDateTime();
+
+        // rewrite the create date. Need to always rewrite it just in case the time zone is missing from original.
+        // This happens with Olympus OMD EM5 .MOV files.
+        exifArguments += $" \"-CreateDate={createDate.ToExifString()}\"";
 
         // If Latitude/Longitude is missing from metadata then add it from geoFile.
         if (!file.Metadata.ContainsKey("GPS Latitude"))
         {
-            var coords = geo.Coordinates();
-            exifArguments += $"-GPSLatitude={coords.latitude} -GPSLatitudeRef={coords.latitudeRef} " +
+            var coords = geo.Coordinates(createDate);
+            exifArguments += $" -GPSLatitude={coords.latitude} -GPSLatitudeRef={coords.latitudeRef} " +
                              $"-GPSLongitude={coords.longitude} -GPSLongitudeRef={coords.longitudeRef} " +
                              $"-GPSAltitude={coords.altitude} -GPSAltitudeRef={coords.altitudeRef}";
         }
@@ -97,6 +109,9 @@ class Program
         // Run exiftool if necessary.
         if (exifArguments != null)
             script.WriteLine($"exiftool {fileName} {exifArguments} -overwrite_original");
+
+        script.WriteLine($"exiftool {fileName} > ..\\{fileName}.processed.txt");
+        script.WriteLine($"exiftool ..\\{fileName} > ..\\{fileName}.original.txt");
     }
 
     /// <summary>
