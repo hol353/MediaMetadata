@@ -15,10 +15,10 @@ class Program
         try
         {
             if (args.Length == 0)
-                throw new Exception("Usage: MediaMetadata files");
+                ThrowUsageException();
             foreach (var directory in args)
             {
-                if (!Directory.Exists(directory))
+                if (!Directory.Exists(directory))   
                     throw new Exception($"Cannot find directory {directory}");
                 ProcessDirectory(directory);
             }
@@ -29,6 +29,24 @@ class Program
             Console.WriteLine(err.ToString());
             return 1;
         }
+    }
+
+    /// <summary>
+    /// Throw usage message.
+    /// </summary>
+    /// <exception cref="Exception"></exception>
+    private static void ThrowUsageException()
+    {
+        string message = 
+            $"Usage: MediaFileProcessor 'FileDirectory'" + Environment.NewLine +
+            $"This program writes a script to process image and video files." + Environment.NewLine +
+            $"   1. It will convert video files (.mov, .avi, .mp4) to .mp4 (h264/aac)" + Environment.NewLine +
+            $"   2. If there is no DateTaken metadata, it will use the DateTaken metadata from a file" + Environment.NewLine +
+            $"      a 'geo' sub-directory. There can only be one file in this directory." + Environment.NewLine +
+            $"   3. It adds latitude/longitude to metadata of files (.jpg, .png, .mp4) if it doesn't exist." + Environment.NewLine +
+            $"      It will locate an image in a 'geo' sub-directory that has the closest 'DateTaken' metadata" + Environment.NewLine +
+            $"      and use that latitude/longitude." + Environment.NewLine;
+        throw new Exception(message);
     }
 
     /// <summary>
