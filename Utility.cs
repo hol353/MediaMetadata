@@ -113,10 +113,14 @@ public static class Utility
     /// </summary>
     /// <param name="dateTime">The DateTime to convert.</param>
     /// <returns>EXIF formatted string.</returns>
-    public static string ToExifString(this DateTime dateTime)
+    public static string ToExifString(this DateTime dateTime, string timeZoneOffset)
     {
         var utcDateTime = dateTime.ToUniversalTime();
-        var offset = TimeZoneInfo.Local.GetUtcOffset(dateTime);
+        TimeSpan offset;
+        if (string.IsNullOrEmpty(timeZoneOffset))
+            offset = TimeZoneInfo.Local.GetUtcOffset(dateTime);
+        else
+            offset = TimeSpan.Parse(timeZoneOffset.Replace("+", string.Empty));
         string offsetString = offset == TimeSpan.Zero ? "Z" : 
             $"{(offset >= TimeSpan.Zero ? "+" : "-")}{Math.Abs(offset.Hours):D2}:{Math.Abs(offset.Minutes):D2}";
 

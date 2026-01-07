@@ -11,9 +11,8 @@ public class Geo
     /// Constructor
     /// </summary>
     /// <param name="directoryPath"></param>
-    public Geo(string directoryPath)
+    public Geo(string geoDirectoryPath)
     {
-        string geoDirectoryPath = Path.Combine(directoryPath, "geo");
         geoFiles = Directory.GetFiles(geoDirectoryPath)
                             .Select(f => new FileMetadata(f))
                             .ToList();
@@ -37,7 +36,7 @@ public class Geo
     public string GetCreateDate()
     {
         if (geoFiles.Count != 1)
-            throw new Exception("Can only get a creation date when there is 1 geo file.");
+            return null;
         return geoFiles.First().Metadata["Create Date"];
     }
 }
