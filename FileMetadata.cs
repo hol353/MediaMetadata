@@ -15,7 +15,7 @@ public class FileMetadata
         if (!File.Exists(filePath))
             throw new Exception($"Cannot find file geo.jpg");
 
-        var stdout = Utility.RunApplication("exiftool", filePath);
+        var stdout = Process.RunApplication("exiftool", "\"" + filePath + "\"");
         Metadata = ParseKeyValueText(stdout);
     }
 
