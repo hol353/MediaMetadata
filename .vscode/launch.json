@@ -8,10 +8,17 @@
             "name": ".NET Core Launch (console)",
             "type": "coreclr",
             "request": "launch",
-            "program": "${workspaceFolder}/bin/Debug/net9.0/MediaMetadata.dll",
+            "program": "${workspaceFolder}/bin/Debug/net9.0/MediaFileProcessor.dll",
             "args": [
-                    "C:\\Repos\\MediaMetadata\\test-data"
-                    ],
+                    "C:\\Users\\deanh\\Desktop\\Weddings\\Kay and Deans wedding.mpg",
+                    //"--ConvertVideo=-init_hw_device qsv:hw -hwaccel qsv -hwaccel_output_format qsv -extra_hw_frames 3 -c:v h264_qsv -f mp4",   // h264/aac/mp4 - hardware encoding
+                    //"--ConvertVideo=-vcodec h264 -acodec aac",               // h264/aac/mp4 - slow
+                    "--ConvertVideo=-vcodec h264 -acodec aac -vf yadif",  // deinterlace
+                    //"--TimeZone=+11:00",
+                    //"--GeoSubDir=geo",
+                    //"--CreateDate=+11:00",
+                    //"--Description"
+                    ],  
             "cwd": "${workspaceFolder}",
             "stopAtEntry": false,
             "console": "internalConsole"

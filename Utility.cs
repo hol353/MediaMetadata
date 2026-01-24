@@ -62,9 +62,8 @@ public static class Utility
     /// </summary>
     /// <param name="dateTime">The DateTime to convert.</param>
     /// <returns>EXIF formatted string.</returns>
-    public static string ToExifString(this DateTime dateTime, string timeZoneOffset)
+    public static string ToExifString(this DateTime dateTime, string timeZoneOffset = null)
     {
-        var utcDateTime = dateTime.ToUniversalTime();
         TimeSpan offset;
         if (string.IsNullOrEmpty(timeZoneOffset))
             offset = TimeZoneInfo.Local.GetUtcOffset(dateTime);
@@ -73,6 +72,7 @@ public static class Utility
         string offsetString = offset == TimeSpan.Zero ? "Z" : 
             $"{(offset >= TimeSpan.Zero ? "+" : "-")}{Math.Abs(offset.Hours):D2}:{Math.Abs(offset.Minutes):D2}";
 
-        return $"{dateTime:yyyy:MM:dd HH:mm:ss}{(dateTime.Millisecond > 0 ? $".{dateTime.Millisecond:D3}" : "")} {offsetString}";
+        string st = $"{dateTime:yyyy:MM:dd HH:mm:ss}{(dateTime.Millisecond > 0 ? $".{dateTime.Millisecond:D3}" : "")} {offsetString}";
+        return st;
     }
 }

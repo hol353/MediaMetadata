@@ -13,15 +13,19 @@ public class Process
     /// </summary>
     /// <param name="exeFilePath">Path to the executable file.</param>
     /// <returns>Standard out.</returns>
-    public static string RunApplication(string exeFilePath, string arguments)
+    public static string RunApplication(string exeFilePath, string[] arguments)
     {
         output.Clear();
         error.Clear();
+
+        StringBuilder argumentString = new();
+        foreach (var arg in arguments)
+            argumentString.Append($" \"{arg}\"");
         
         var processStartInfo = new ProcessStartInfo
         {
             FileName = exeFilePath,
-            Arguments = arguments,
+            Arguments = argumentString.ToString(),
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
@@ -40,7 +44,7 @@ public class Process
         process.WaitForExit();
 
         if (process.ExitCode != 0)
-            throw new Exception($"{exeFilePath} exited with code {process.ExitCode}: {error}");
+            throw new Exception($"{exeFilePath} exited with code {process.ExitCode}: {error}{Environment.NewLine}{output}");
 
         return output.ToString();
     }
